@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Calculator</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+<link rel="stylesheet" href="style.css">
+        body {
+            height: 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #141e30, #243b55);
+            font-family: Arial, sans-serif;
+        }
+
+        .calculator {
+            width: 320px;
+            padding: 20px;
+            background: #1e293b;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        h2 {
+            color: white;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        #display {
+            width: 100%;
+            height: 70px;
+            margin-bottom: 15px;
+            padding: 15px;
+            font-size: 30px;
+            text-align: right;
+            border: none;
+            outline: none;
+            border-radius: 10px;
+            background: #0f172a;
+            color: white;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            height: 60px;
+            font-size: 22px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            background: #334155;
+            color: white;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #475569;
+            transform: scale(1.05);
+        }
+
+        .operator {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .operator:hover {
+            background: #d97706;
+        }
+
+        .clear {
+            background: #ef4444;
+        }
+
+        .clear:hover {
+            background: #dc2626;
+        }
+
+        .equal {
+            background: #22c55e;
+            grid-column: span 2;
+        }
+
+        .equal:hover {
+            background: #16a34a;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="calculator">
+        <h2>My Calculator</h2>
+
+        <input type="text" id="display" value="0" readonly>
+
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">AC</button>
+            <button onclick="deleteNumber()">DEL</button>
+            <button class="operator" onclick="addOperator('%')">%</button>
+            <button class="operator" onclick="addOperator('/')">÷</button>
+
+            <button onclick="addNumber('7')">7</button>
+            <button onclick="addNumber('8')">8</button>
+            <button onclick="addNumber('9')">9</button>
+            <button class="operator" onclick="addOperator('*')">×</button>
+
+            <button onclick="addNumber('4')">4</button>
+            <button onclick="addNumber('5')">5</button>
+            <button onclick="addNumber('6')">6</button>
+            <button class="operator" onclick="addOperator('-')">−</button>
+
+            <button onclick="addNumber('1')">1</button>
+            <button onclick="addNumber('2')">2</button>
+            <button onclick="addNumber('3')">3</button>
+            <button class="operator" onclick="addOperator('+')">+</button>
+
+            <button onclick="addNumber('0')">0</button>
+            <button onclick="addNumber('.')">.</button>
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        let display = document.getElementById("display");
+        let expression = "";
+
+        function addNumber(number) {
+            if (expression === "Error") {
+                expression = "";
+            }
+
+            if (number === ".") {
+                let currentNumber = expression.split(/[+\-*/%]/).pop();
+
+                if (currentNumber.includes(".")) {
+                    return;
+                }
+
+                if (currentNumber === "") {
+                    expression += "0";
+                }
+            }
+
+            expression += number;
+            display.value = expression;
+        }
+
+        function addOperator(operator) {
+            if (expression === "" || expression === "Error") {
+                return;
+            }
+
+            if (/[+\-*/%]$/.test(expression)) {
+                expression = expression.slice(0, -1);
+            }
+
+            expression += operator;
+            display.value = expression;
+        }
+
+        function clearDisplay() {
+            expression = "";
+            display.value = "0";
+        }
+
+        function deleteNumber() {
+            expression = expression.slice(0, -1);
+            display.value = expression || "0";
+        }
+
+        function calculate() {
+            if (expression === "") {
+                return;
+            }
+
+            try {
+                if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+                    throw new Error("Invalid");
+                }
+
+                let result = Function(
+                    '"use strict"; return (' + expression + ')'
+                )();
+
+                if (!Number.isFinite(result)) {
+                    throw new Error("Invalid");
+                }
+
+                expression = String(
+                    parseFloat(result.toPrecision(12))
+                );
+
+                display.value = expression;
+
+            } catch (error) {
+                display.value = "Error";
+                expression = "Error";
+            }
+        }
+    </script>
+
+</body>
+</html>
